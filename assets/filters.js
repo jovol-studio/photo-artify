@@ -1,7 +1,7 @@
 /* Pure pixel filters, shared by the worker, thumbnails, and Node regression tests. */
 (function (root) {
   'use strict';
-  const styles = ['oil', 'watercolor', 'sketch', 'cartoon', 'illustration', 'paper', 'stitch', 'mosaic', 'pixel', 'impressionist', 'charcoal', 'inkwash', 'linocut', 'stainedglass', 'risograph', 'lowpoly', 'chalk', 'popart', 'cyanotype', 'vintage'];
+  const styles = ['oil', 'watercolor', 'sketch', 'manga', 'illustration', 'paper', 'stitch', 'mosaic', 'pixel', 'impressionist', 'charcoal', 'inkwash', 'linocut', 'stainedglass', 'risograph', 'lowpoly', 'chalk', 'popart', 'cyanotype', 'vintage'];
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
   const luminance = (data, index) => .299 * data[index] + .587 * data[index + 1] + .114 * data[index + 2];
   function blur(data, width, height, radius) {
@@ -37,7 +37,8 @@
     if (!amount) return new Uint8ClampedArray(data);
     const scale = Math.max(width, height) / 900;
     const radius = clamp(Math.round(scale * 3), 1, 8);
-    const smooth = ['watercolor', 'sketch', 'cartoon', 'illustration', 'paper', 'impressionist', 'charcoal', 'inkwash', 'linocut', 'risograph', 'chalk', 'popart', 'cyanotype'].includes(style) ? blur(data, width, height, radius) : null;
+    const smooth = ['watercolor', 'sketch', 'manga', 'illustration', 'paper', 'impressionist', 'charcoal', 'inkwash', 'linocut', 'risograph', 'chalk', 'popart', 'cyanotype'].includes(style) ? blur(data, width, height, radius) : null;
+    const mangaHatchSize = Math.max(4, Math.round(7 * scale));
     const counts = new Uint16Array(16), sums = new Float32Array(48);
     const tile = Math.max(5, Math.round(9 * scale));
     const mosaicTile = Math.max(7, Math.round(14 * scale));
@@ -84,18 +85,24 @@
           const u = x % tile, v = y % tile;
           const thread = Math.min(Math.abs(u - v), Math.abs(u + v - tile + 1)) <= Math.max(1, tile * .16);
           r = thread ? data[j] + grain : 239 + grain; g = thread ? data[j + 1] + grain : 232 + grain; b = thread ? data[j + 2] + grain : 219 + grain;
-        } else if (style === 'cartoon') {
+        } else if (style === 'manga') {
           const left = (y * width + clamp(x - radius, 0, width - 1)) * 4;
           const right = (y * width + clamp(x + radius, 0, width - 1)) * 4;
           const above = (clamp(y - radius, 0, height - 1) * width + x) * 4;
           const below = (clamp(y + radius, 0, height - 1) * width + x) * 4;
           const edge = Math.abs(luminance(smooth, right) - luminance(smooth, left))
             + Math.abs(luminance(smooth, below) - luminance(smooth, above));
-          const ink = clamp((edge - 44) / 46, 0, 1);
           const gray = luminance(smooth, i);
-          r = Math.round((gray + (smooth[i] - gray) * 1.16) / 36) * 36 * (1 - ink) + 35 * ink;
-          g = Math.round((gray + (smooth[i + 1] - gray) * 1.16) / 36) * 36 * (1 - ink) + 39 * ink;
-          b = Math.round((gray + (smooth[i + 2] - gray) * 1.16) / 36) * 36 * (1 - ink) + 62 * ink;
+          const ink = clamp((edge - 24) / 72, 0, .88);
+          const hatch = gray < 142
+            && ((x + y) % mangaHatchSize === 0 || (x - y + width * 2) % mangaHatchSize === 0);
+          const shade = hatch ? .72 : 1;
+          const red = Math.round((smooth[i] * .72 + data[i] * .28) / 24) * 24;
+          const green = Math.round((smooth[i + 1] * .72 + data[i + 1] * .28) / 24) * 24;
+          const blue = Math.round((smooth[i + 2] * .72 + data[i + 2] * .28) / 24) * 24;
+          r = (gray + (red - gray) * 1.12) * shade * (1 - ink) + 24 * ink + grain * .5;
+          g = (gray + (green - gray) * 1.12) * shade * (1 - ink) + 23 * ink + grain * .5;
+          b = (gray + (blue - gray) * 1.12) * shade * (1 - ink) + 28 * ink + grain * .5;
         } else if (style === 'illustration') {
           const j = (clamp(y + radius, 0, height - 1) * width + clamp(x + radius, 0, width - 1)) * 4;
           const edge = Math.abs(smooth[i] - smooth[j]) + Math.abs(smooth[i + 1] - smooth[j + 1]) + Math.abs(smooth[i + 2] - smooth[j + 2]);

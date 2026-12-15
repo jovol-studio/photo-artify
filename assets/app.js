@@ -5,7 +5,7 @@ const styleNames = {
   oil: 'Oil painting',
   watercolor: 'Watercolour painting',
   sketch: 'Pencil sketch',
-  cartoon: 'Japanese anime',
+  manga: 'Manga',
   illustration: 'Hand-drawn',
   paper: 'Paper craft and collage',
   stitch: 'Embroidery and cross-stitch',

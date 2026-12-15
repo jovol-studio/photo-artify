@@ -23,6 +23,14 @@ for (const style of styles) {
     }
   });
 }
+test('manga filter retains color while adding illustrated contours', () => {
+  const output = apply(original, width, height, 'manga', 100);
+  let coloredPixels = 0;
+  for (let i = 0; i < output.length; i += 4) {
+    if (output[i] !== output[i + 1] || output[i + 1] !== output[i + 2]) coloredPixels++;
+  }
+  assert.ok(coloredPixels > 0);
+});
 test('invalid style and dimensions fail clearly', () => {
   assert.throws(() => apply(original, width, height, 'missing'));
   assert.throws(() => apply(original, 2, 2, 'oil'));

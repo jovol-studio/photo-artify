@@ -6,7 +6,7 @@ Turn your photos into art. A static HTML, CSS, and JavaScript app following Phot
 
 1. **Import Photo:** use the header button to choose an image, or drop an image anywhere on the page.
 2. **Result:** compare the artwork with the original. Save opens the output options; choose Download image or, on supported devices, Save to Photos. Saved filenames include the style and a local date-time timestamp. The first Save to Photos action prepares the image; tap Save and Save to Photos again to open the native share sheet.
-3. **Settings:** choose from oil painting, watercolour painting, pencil sketch, Japanese anime, hand-drawn, paper craft and collage, embroidery and cross-stitch, mosaic, pixel art, impressionist painting, charcoal drawing, ink wash, linocut / woodcut, stained glass, risograph print, low-poly, chalk pastel, pop art, cyanotype, or vintage film; adjust strength. Preview updates automatically.
+3. **Settings:** choose from oil painting, watercolour painting, pencil sketch, manga, hand-drawn, paper craft and collage, embroidery and cross-stitch, mosaic, pixel art, impressionist painting, charcoal drawing, ink wash, linocut / woodcut, stained glass, risograph print, low-poly, chalk pastel, pop art, cyanotype, or vintage film; adjust strength. Preview updates automatically.
 
 Photo details appear below Settings and show file size, format, and available camera, lens, date taken, exposure, aperture, ISO, and focal length. EXIF is read locally from JPEG, PNG, WebP, and TIFF containers; other formats or files with stripped metadata show basic file details. Date taken keeps the camera’s recorded time and timezone offset, when present. Metadata is displayed only and is not copied to exported artwork.
 
@@ -26,7 +26,7 @@ Open http://localhost:8000. Serve over HTTP(S), rather than opening `index.html`
 
 Canvas decodes and resizes the original; a dedicated Web Worker applies the pixel filter. Preview jobs are debounced and obsolete workers terminated. Style cards preview the selected photo. Preview longest edge is 900 px; exports default to the original dimensions, with options for up to 1200 px or 2400 px. Transparent images are flattened against white, animated images use a still frame, and output keeps the original aspect ratio. Browser-decodable inputs under 40 MB and up to 60 megapixels are accepted; unsupported formats such as HEIC need conversion on browsers without a decoder.
 
-Art styles are approximate filters, not generative AI. They include cel-shaded color and inked contours for Japanese anime, simplified treatments for hand-drawn illustration, linocut, and pop art; textured monochrome for charcoal and ink wash; segmented or tiled color for stained glass, mosaic, low-poly, and pixel art; print textures for risograph; and directional brushwork for impressionist and chalk pastel effects. Export and preview texture scale follows resolution; their pixel-level details can differ.
+Art styles are approximate filters, not generative AI. The manga filter keeps color while adding inked contours, softly simplified paint-like colors, and shadow hatching; other styles include simplified treatments for hand-drawn illustration, linocut, and pop art; textured monochrome for charcoal and ink wash; segmented or tiled color for stained glass, mosaic, low-poly, and pixel art; print textures for risograph; and directional brushwork for impressionist and chalk pastel effects. Export and preview texture scale follows resolution; their pixel-level details can differ.
 
 ## Files
 
