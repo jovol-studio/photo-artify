@@ -459,6 +459,21 @@ footer {
   color:#939cab;
 }
 
+.site-counter {
+  position:fixed;
+  left:0;
+  bottom:0;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+
+.site-counter .statcounter {
+  display:block;
+}
+
 footer span {
   margin-left:6px;
 }

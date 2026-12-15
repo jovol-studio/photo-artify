@@ -10,7 +10,7 @@ Turn your photos into art. A static HTML, CSS, and JavaScript app following Phot
 
 Photo details appear below Settings and show file size, format, and available camera, lens, date taken, exposure, aperture, ISO, and focal length. EXIF is read locally from JPEG, PNG, WebP, and TIFF containers; other formats or files with stripped metadata show basic file details. Date taken keeps the camera’s recorded time and timezone offset, when present. Metadata is displayed only and is not copied to exported artwork.
 
-The header includes Import Photo, an English/Traditional Chinese toggle, and an About dialog opened by the app name. Only the language preference is stored. Photos and artwork are held in memory, so download your work before closing or reloading.
+The header includes Import Photo, an English/Traditional Chinese toggle, and an About dialog opened by the app name. The language preference is stored locally. StatCounter is embedded for site-visit analytics; photos and artwork are held in memory and are not sent to the analytics service.
 
 ## Run and deploy
 
