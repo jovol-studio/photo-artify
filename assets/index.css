@@ -56,7 +56,7 @@ button,select,input {
 }
 
 .app-shell {
-  width:min(100% - 48px,1080px);
+  width:min(100% - 32px,1080px);
   margin:auto;
 }
 
@@ -547,7 +547,7 @@ footer span {
 
 @media(max-width:700px) {
   .app-shell {
-    width:calc(100% - 28px);
+    width:calc(100% - 16px);
   }
   .app-header {
     height:68px;
@@ -557,7 +557,7 @@ footer span {
     gap:18px;
   }
   .panel {
-    padding:20px;
+    padding:16px;
   }
   .style-options {
     grid-template-columns:repeat(5,minmax(0,1fr));
@@ -584,6 +584,9 @@ footer span {
 }
 
 @media(max-width:420px) {
+  .panel {
+    padding:14px;
+  }
   .save-options {
     grid-template-columns:minmax(0,1fr);
   }

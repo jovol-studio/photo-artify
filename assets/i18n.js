@@ -23,7 +23,7 @@ window.PhotoArtifyI18n = (() => {
     'Everything is processed in your browser. Photos are not uploaded or stored after you close this page.':'所有處理均在瀏覽器完成。相片不會上傳，關閉頁面後亦不會保留。',
     'Save to Photos opens your device’s share sheet when supported. You can always download your image instead.':'如裝置支援，「儲存相片」會開啟分享選單。你亦可直接下載圖片。',
     'Oil painting':'油畫', 'Watercolour painting':'水彩畫', 'Pencil sketch':'鉛筆素描',
-    'Cartoon and comic':'卡通及漫畫', 'Hand-drawn illustration':'手繪插畫', 'Paper craft and collage':'紙藝與拼貼',
+    'Japanese anime':'日系動畫插畫', 'Hand-drawn':'手繪插畫', 'Paper craft and collage':'紙藝與拼貼',
     'Embroidery and cross-stitch':'刺繡及十字繡', 'Mosaic':'馬賽克', 'Pixel art':'像素藝術', 'Impressionist painting':'印象派繪畫',
     'Charcoal drawing':'炭筆畫', 'Ink wash':'水墨畫', 'Linocut / woodcut':'刻印版畫', 'Stained glass':'彩繪玻璃',
     'Risograph print':'孔版印刷', 'Low-poly':'低多邊形', 'Chalk pastel':'粉彩畫', 'Pop art':'普普藝術',

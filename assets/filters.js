@@ -3,6 +3,7 @@
   'use strict';
   const styles = ['oil', 'watercolor', 'sketch', 'cartoon', 'illustration', 'paper', 'stitch', 'mosaic', 'pixel', 'impressionist', 'charcoal', 'inkwash', 'linocut', 'stainedglass', 'risograph', 'lowpoly', 'chalk', 'popart', 'cyanotype', 'vintage'];
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+  const luminance = (data, index) => .299 * data[index] + .587 * data[index + 1] + .114 * data[index + 2];
   function blur(data, width, height, radius) {
     const temp = new Float32Array(data.length);
     const out = new Uint8ClampedArray(data.length);
@@ -84,12 +85,17 @@
           const thread = Math.min(Math.abs(u - v), Math.abs(u + v - tile + 1)) <= Math.max(1, tile * .16);
           r = thread ? data[j] + grain : 239 + grain; g = thread ? data[j + 1] + grain : 232 + grain; b = thread ? data[j + 2] + grain : 219 + grain;
         } else if (style === 'cartoon') {
-          const j = (clamp(y + radius, 0, height - 1) * width + clamp(x + radius, 0, width - 1)) * 4;
-          const edge = Math.abs(smooth[i] - smooth[j]) + Math.abs(smooth[i + 1] - smooth[j + 1]) + Math.abs(smooth[i + 2] - smooth[j + 2]);
-          const outline = edge > 72 ? .24 : 1;
-          r = Math.round(smooth[i] / 48) * 48 * outline;
-          g = Math.round(smooth[i + 1] / 48) * 48 * outline;
-          b = Math.round(smooth[i + 2] / 48) * 48 * outline;
+          const left = (y * width + clamp(x - radius, 0, width - 1)) * 4;
+          const right = (y * width + clamp(x + radius, 0, width - 1)) * 4;
+          const above = (clamp(y - radius, 0, height - 1) * width + x) * 4;
+          const below = (clamp(y + radius, 0, height - 1) * width + x) * 4;
+          const edge = Math.abs(luminance(smooth, right) - luminance(smooth, left))
+            + Math.abs(luminance(smooth, below) - luminance(smooth, above));
+          const ink = clamp((edge - 44) / 46, 0, 1);
+          const gray = luminance(smooth, i);
+          r = Math.round((gray + (smooth[i] - gray) * 1.16) / 36) * 36 * (1 - ink) + 35 * ink;
+          g = Math.round((gray + (smooth[i + 1] - gray) * 1.16) / 36) * 36 * (1 - ink) + 39 * ink;
+          b = Math.round((gray + (smooth[i + 2] - gray) * 1.16) / 36) * 36 * (1 - ink) + 62 * ink;
         } else if (style === 'illustration') {
           const j = (clamp(y + radius, 0, height - 1) * width + clamp(x + radius, 0, width - 1)) * 4;
           const edge = Math.abs(smooth[i] - smooth[j]) + Math.abs(smooth[i + 1] - smooth[j + 1]) + Math.abs(smooth[i + 2] - smooth[j + 2]);
