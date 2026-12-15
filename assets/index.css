@@ -34,6 +34,18 @@ button:disabled {
   display:none!important;
 }
 
+.visually-hidden {
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+}
+
 button,select,input {
   touch-action:manipulation;
 }
@@ -70,7 +82,7 @@ button,select,input {
   min-height:44px;
 }
 
-.header-actions,.save-actions {
+.header-actions {
   display:flex;
   align-items:center;
   gap:8px;
@@ -126,6 +138,12 @@ button,select,input {
   stroke-width:1.6;
 }
 
+.save-icon-button svg {
+  height:21px;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
 .workspace {
   display:grid;
   grid-template-columns:minmax(0,1fr);
@@ -144,7 +162,7 @@ button,select,input {
 .section-heading {
   display:flex;
   justify-content:space-between;
-  align-items:flex-start;
+  align-items:center;
   gap:16px;
   margin-bottom:22px;
 }
@@ -216,37 +234,6 @@ h1,h2 {
   text-align:center;
 }
 
-.imported-photo {
-  display:flex;
-  align-items:center;
-  gap:22px;
-  background:#f8f9fc;
-  border-radius:12px;
-  padding:16px;
-}
-
-.imported-photo img {
-  width:110px;
-  height:100px;
-  object-fit:contain;
-  border-radius:8px;
-}
-
-.imported-photo>div {
-  min-width:0;
-}
-
-.imported-photo strong {
-  display:block;
-  font-size:14px;
-  overflow-wrap:anywhere;
-}
-
-.imported-photo p {
-  font-size:12px;
-  color:#7a8698;
-}
-
 .style-fieldset {
   min-width:0;
   border:0;
@@ -294,9 +281,10 @@ h1,h2 {
 
 .settings-controls {
   display:grid;
-  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.7fr);
+  grid-template-columns:minmax(0,1fr);
   gap:24px;
   margin-top:26px;
+  max-width:420px;
 }
 
 .setting-field {
@@ -357,6 +345,25 @@ select {
   background:#f8f9fc;
   color:#8993a4;
   font-size:13px;
+}
+
+.preview-stage {
+  position:relative;
+}
+
+.preview-status {
+  position:absolute;
+  top:50%;
+  left:50%;
+  z-index:1;
+  max-width:calc(100% - 24px);
+  margin:0;
+  padding:9px 13px;
+  transform:translate(-50%,-50%);
+  border-radius:9px;
+  background:#ffffffed;
+  text-align:center;
+  pointer-events:none;
 }
 
 .result-empty strong {
@@ -431,18 +438,6 @@ select {
   text-align:center;
 }
 
-.result-actions {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:16px;
-  margin-top:20px;
-}
-
-.result-actions .hint {
-  margin:0;
-}
-
 .status {
   font-size:13px;
   color:#596d8c;
@@ -493,6 +488,44 @@ footer span {
   color:#253e68;
 }
 
+.save-dialog {
+  max-width:480px;
+  max-height:calc(100dvh - 32px);
+  overflow-y:auto;
+}
+
+.save-dialog .dialog-heading {
+  margin-bottom:22px;
+}
+
+.save-dialog .dialog-heading p {
+  margin:7px 0 0;
+  color:#788191;
+  font-size:13px;
+}
+
+.save-options {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+}
+
+.save-options .setting-field {
+  gap:10px;
+}
+
+.save-dialog .hint {
+  margin-top:16px;
+}
+
+.dialog-actions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:8px;
+  margin-top:22px;
+}
+
 @media(max-width:700px) {
   .app-shell {
     width:calc(100% - 28px);
@@ -512,35 +545,21 @@ footer span {
     gap:10px;
   }
   .settings-controls {
-    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-columns:minmax(0,1fr);
     gap:20px;
-  }
-  .setting-field:first-child {
-    grid-column:1/-1;
-  }
-  .result-actions {
-    flex-direction:column;
-    align-items:stretch;
-  }
-  .save-actions {
-    justify-content:flex-end;
   }
   .section-heading {
     margin-bottom:18px;
   }
-  .drop-zone {
-    padding:28px 12px;
+  .dialog-actions {
+    flex-direction:column-reverse;
+    align-items:stretch;
   }
-  .drop-zone span {
-    font-size:11px;
-  }
-  .imported-photo {
-    gap:12px;
-    padding:12px;
-  }
-  .imported-photo img {
-    width:80px;
-    height:90px;
+}
+
+@media(max-width:420px) {
+  .save-options {
+    grid-template-columns:minmax(0,1fr);
   }
 }
 
@@ -627,21 +646,12 @@ footer span {
   font-size: 13px;
 }
 
-/* File summary and original-photo metadata share the import panel. */
+/* Photo details follow the settings panel. */
 .imported-photo {
   display: grid;
-  grid-template-columns: minmax(230px, .85fr) minmax(0, 1.5fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
-  gap: 24px;
-}
-.photo-summary {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  min-width: 0;
-}
-.photo-summary > div {
-  min-width: 0;
+  gap: 16px;
 }
 .photo-details {
   min-width: 0;
@@ -652,11 +662,25 @@ footer span {
   border-radius: 10px;
   background: #fff;
 }
-.photo-details h3 {
+.photo-details h2 {
   margin: 0 0 14px;
   color: #566174;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
+}
+.photo-file-summary {
+  margin-bottom: 16px;
+}
+.photo-file-summary strong {
+  display: block;
+  color: #4b5668;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.photo-file-summary p {
+  margin: 4px 0 0;
+  color: #7a8698;
+  font-size: 12px;
 }
 .metadata-grid {
   display: grid;
@@ -688,6 +712,9 @@ footer span {
 }
 .metadata-status:empty {
   display: none;
+}
+.imported-photo .privacy-note {
+  grid-column: 1 / -1;
 }
 @media (max-width: 850px) {
   .imported-photo {

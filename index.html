@@ -39,55 +39,68 @@
     <header class="app-header">
       <button class="app-brand" id="about-button" aria-haspopup="dialog" aria-controls="about-dialog"><img src="assets/icons/photo-artify.svg" width="36" height="36" alt=""><span>PhotoArtify</span></button>
       <nav class="header-actions" aria-label="App actions">
-        <button class="header-action" id="reset-button" data-i18n="Reset">Reset</button>
+        <button class="header-action" id="import-header-button" data-i18n="Import Photo">Import Photo</button>
+        <input id="photo-picker" type="file" accept="image/*" hidden>
+        <button class="icon-button save-icon-button" id="save-button" disabled aria-label="Save" title="Save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"></path></svg></button>
         <button class="icon-button" id="language-button" aria-label="繁體中文 / English" title="繁體中文 / English"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></button>
       </nav>
     </header>
     <div class="workspace">
-      <section class="panel" aria-labelledby="import-title">
-        <div class="section-heading"><div><h1 id="import-title" data-i18n="Import Photo">Import Photo</h1><p data-i18n="A little creativity starts with a photo.">A little creativity starts with a photo.</p></div><span class="step">01</span></div>
-        <input id="photo-picker" type="file" accept="image/*" hidden>
-        <button class="drop-zone" id="import-button">
-          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="8"/><circle cx="17" cy="17" r="4"/><path d="m7 35 11-11 8 8 7-10 9 13"/></svg>
-          <strong data-i18n="Choose a photo">Choose a photo</strong><span data-i18n="or drop it here · JPG, PNG, WebP and more">or drop it here · JPG, PNG, WebP and more</span>
-        </button>
-        <div class="imported-photo" id="imported-photo" hidden>
-          <div class="photo-summary">
-            <img id="source-preview" alt="Imported photo">
-            <div><strong id="file-name"></strong><p id="source-size"></p><button class="header-action" id="replace-button" data-i18n="Change photo">Change photo</button></div>
-          </div>
-          <section class="photo-details" aria-labelledby="photo-details-title" id="photo-details" aria-busy="false">
-            <h3 id="photo-details-title" data-i18n="Photo details">Photo details</h3>
-            <dl id="photo-metadata" class="metadata-grid"></dl>
-            <p id="metadata-status" class="metadata-status" role="status"></p>
-          </section>
-        </div>
-        <p class="privacy-note" data-i18n="Your photos stay on your device.">Your photos stay on your device.</p>
+      <section class="panel result-panel" aria-labelledby="result-title" id="result-panel" aria-busy="false">
+        <h1 class="visually-hidden" id="result-title" data-i18n="Result">Result</h1>
         <p id="import-status" class="status" role="status"></p>
+        <div class="preview-stage">
+          <div class="result-empty" id="result-empty"><span class="empty-art" aria-hidden="true">✧</span><strong data-i18n="Your artwork will appear here">Your artwork will appear here</strong><span data-i18n="Import a photo to get started.">Import a photo to get started.</span></div>
+          <div class="comparison" id="comparison" hidden><canvas id="result-canvas" aria-label="Styled photo"></canvas><canvas id="original-canvas" aria-label="Original photo"></canvas><span class="compare-line" aria-hidden="true"></span><span class="image-label original-label" data-i18n="Original">Original</span><span class="image-label art-label" data-i18n="Artified">Artified</span></div>
+          <p id="result-status" class="preview-status status" role="status"></p>
+        </div>
+        <div id="result-content" hidden>
+          <label class="comparison-control"><span data-i18n="Compare original and artwork">Compare original and artwork</span><input id="compare" type="range" min="0" max="100" value="0"></label>
+        </div>
+        <p id="save-status" class="status" role="status"></p>
       </section>
       <section class="panel" aria-labelledby="settings-title">
-        <div class="section-heading"><div><h2 id="settings-title" data-i18n="Settings">Settings</h2><p data-i18n="Find a style that feels like you.">Find a style that feels like you.</p></div><span class="step">02</span></div>
+        <h2 class="visually-hidden" id="settings-title" data-i18n="Settings">Settings</h2>
         <fieldset class="style-fieldset"><legend data-i18n="Art style">Art style</legend><div class="style-options" id="style-options"></div></fieldset>
         <div class="settings-controls">
           <label class="setting-field"><span><span data-i18n="Effect strength">Effect strength</span><output id="strength-value" for="strength">80%</output></span><input id="strength" type="range" min="0" max="100" value="80"></label>
-          <label class="setting-field"><span data-i18n="Save size">Save size</span><select id="save-size"><option value="1200" data-i18n="Standard · up to 1200 px">Standard · up to 1200 px</option><option value="2400" data-i18n="Large · up to 2400 px">Large · up to 2400 px</option></select></label>
-          <label class="setting-field"><span data-i18n="File format">File format</span><select id="format"><option value="png">PNG</option><option value="jpeg">JPG</option></select></label>
         </div>
-        <p class="hint" data-i18n="Preview updates automatically. Painting and craft styles are creative photo effects.">Preview updates automatically. Painting and craft styles are creative photo effects.</p>
       </section>
-      <section class="panel result-panel" aria-labelledby="result-title" id="result-panel" aria-busy="false">
-        <div class="section-heading"><div><h2 id="result-title" data-i18n="Result">Result</h2><p id="result-status" role="status" data-i18n="Your next little masterpiece.">Your next little masterpiece.</p></div><span class="step">03</span></div>
-        <div class="result-empty" id="result-empty"><span class="empty-art" aria-hidden="true">✧</span><strong data-i18n="Your artwork will appear here">Your artwork will appear here</strong><span data-i18n="Import a photo to get started.">Import a photo to get started.</span></div>
-        <div id="result-content" hidden>
-          <div class="comparison" id="comparison"><canvas id="result-canvas" aria-label="Styled photo"></canvas><canvas id="original-canvas" aria-label="Original photo"></canvas><span class="compare-line" aria-hidden="true"></span><span class="image-label original-label" data-i18n="Original">Original</span><span class="image-label art-label" data-i18n="Artified">Artified</span></div>
-          <label class="comparison-control"><span data-i18n="Compare original and artwork">Compare original and artwork</span><input id="compare" type="range" min="0" max="100" value="0"></label>
-        </div>
-        <div class="result-actions"><p class="hint" id="export-size"></p><div class="save-actions"><button class="header-action" id="share-button" hidden disabled data-i18n="Save to Photos">Save to Photos</button><button class="header-action header-action-primary" id="download-button" disabled data-i18n="Download image">Download image</button></div></div>
-        <p id="save-status" class="status" role="status"></p>
+      <section class="panel imported-photo" id="imported-photo" aria-labelledby="photo-details-title" hidden>
+        <section class="photo-details" aria-labelledby="photo-details-title" id="photo-details" aria-busy="false">
+          <h2 id="photo-details-title" data-i18n="Photo details">Photo details</h2>
+          <div class="photo-file-summary"><strong id="file-name"></strong><p id="source-size"></p></div>
+          <dl id="photo-metadata" class="metadata-grid"></dl>
+          <p id="metadata-status" class="metadata-status" role="status"></p>
+        </section>
+        <p class="privacy-note" data-i18n="Your photos stay on your device.">Your photos stay on your device.</p>
       </section>
       <footer>PhotoArtify <span aria-hidden="true">·</span> <span data-i18n="Turn your photos into art.">Turn your photos into art.</span></footer>
     </div>
   </main>
+  <dialog id="save-dialog" class="settings-dialog save-dialog" aria-labelledby="save-dialog-title">
+    <form id="save-form" method="dialog">
+      <div class="dialog-heading">
+        <div>
+          <h2 id="save-dialog-title" data-i18n="Save options">Save options</h2>
+          <p data-i18n="Choose the image size and format.">Choose the image size and format.</p>
+        </div>
+        <button class="icon-button dialog-close" type="submit" value="cancel" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="save-options">
+        <label class="setting-field"><span data-i18n="Save size">Save size</span><select id="save-size"><option value="1200" data-i18n="Standard · up to 1200 px">Standard · up to 1200 px</option><option value="2400" data-i18n="Large · up to 2400 px">Large · up to 2400 px</option></select></label>
+        <label class="setting-field"><span data-i18n="File format">File format</span><select id="format"><option value="png">PNG</option><option value="jpeg">JPG</option></select></label>
+      </div>
+      <p class="hint" id="export-size"></p>
+      <div class="dialog-actions">
+        <button class="header-action" type="submit" value="cancel" data-i18n="Cancel">Cancel</button>
+        <button class="header-action" id="save-photos-button" type="submit" value="share" data-i18n="Save to Photos">Save to Photos</button>
+        <button class="header-action header-action-primary" id="save-download-button" type="submit" value="download" data-i18n="Download image">Download image</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="about-dialog" class="settings-dialog about-dialog" aria-labelledby="about-title">
     <form method="dialog">
       <div class="dialog-heading">

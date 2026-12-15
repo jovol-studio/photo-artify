@@ -18,12 +18,9 @@ function sourceCanvas(limit) {
 }
 function updateButtons() {
   const disabled = !state.ready || state.exporting;
-  $('download-button').disabled = disabled;
-  $('share-button').disabled = disabled;
-  $('reset-button').disabled = state.exporting;
-  $('import-button').disabled = state.exporting;
-  $('replace-button').disabled = state.exporting;
-  document.querySelectorAll('.style-option, #strength, #save-size, #format').forEach((el) => { el.disabled = state.exporting; });
+  $('save-button').disabled = disabled;
+  $('import-header-button').disabled = state.exporting;
+  document.querySelectorAll('.style-option, #strength, #save-size, #format, #save-photos-button, #save-download-button').forEach((el) => { el.disabled = state.exporting; });
   if (state.image) {
     const size = dimensions(Number($('save-size').value));
     $('export-size').textContent = `${size.width} × ${size.height} px · ${$('format').value === 'jpeg' ? 'JPG' : 'PNG'}`;
@@ -68,8 +65,8 @@ function schedulePreview() {
       result.width = canvas.width; result.height = canvas.height;
       $('comparison').style.width = `${Math.min(canvas.width, 600 * canvas.width / canvas.height)}px`;
       result.getContext('2d').drawImage(canvas, 0, 0);
-      $('result-content').hidden = false; $('result-empty').hidden = true;
-      state.ready = true; status('result-status', 'Ready to save. Make it yours.');
+      $('comparison').hidden = false; $('result-content').hidden = false; $('result-empty').hidden = true;
+      state.ready = true; status('result-status', '');
     } catch (error) {
       if (generation === state.generation) status('result-status', 'Could not process this photo. Try a smaller image or reload the page.');
     } finally {
@@ -116,12 +113,11 @@ async function importPhoto(file) {
     if (!image.naturalWidth || image.naturalWidth * image.naturalHeight > 60000000) throw new Error('Image too large');
     if (state.url) URL.revokeObjectURL(state.url);
     state.image = image; state.url = url;
-    $('source-preview').src = url;
     $('file-name').textContent = file.name;
     $('source-size').textContent = `${image.naturalWidth} × ${image.naturalHeight} px`;
-    $('import-button').hidden = true; $('imported-photo').hidden = false;
+    $('imported-photo').hidden = false;
     loadPhotoDetails(file, image);
-    $('result-content').hidden = true; $('result-empty').hidden = false;
+    $('comparison').hidden = true; $('result-content').hidden = true; $('result-empty').hidden = false;
     $('compare').value = '0'; updateComparison();
     status('import-status', ''); status('save-status', '');
     drawStyleCards(); schedulePreview();
@@ -184,7 +180,7 @@ async function saveImage(share) {
   state.exporting = true; updateButtons(); status('save-status', 'Preparing your image…');
   try {
     const blob = await getExport();
-    if (share) { status('save-status', 'Image ready. Tap Save to Photos again to choose a destination.'); return; }
+    if (share) { status('save-status', 'Image ready. Tap Save, then Save to Photos to open the share sheet.'); return; }
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a'); link.href = url;
     link.download = `photo-artify-${state.style}.${$('format').value === 'jpeg' ? 'jpg' : 'png'}`;
@@ -194,21 +190,6 @@ async function saveImage(share) {
   } catch (error) { status('save-status', 'Could not save. Try the Standard save size.'); }
   finally { state.exporting = false; updateButtons(); }
 }
-function reset() {
-  state.importing++; stopPreview();
-  if (state.url) URL.revokeObjectURL(state.url);
-  Object.assign(state, { image: null, url: null, style: 'oil', strength: 80, ready: false, exportBlob: null, exportKey: null });
-  $('source-preview').removeAttribute('src'); $('photo-picker').value = '';
-  $('photo-metadata').replaceChildren();
-  status('metadata-status', '');
-  $('photo-details').setAttribute('aria-busy', 'false');
-  $('import-button').hidden = false; $('imported-photo').hidden = true;
-  $('result-content').hidden = true; $('result-empty').hidden = false;
-  $('strength').value = '80'; $('strength-value').value = '80%'; $('save-size').value = '1200'; $('format').value = 'png';
-  $('result-panel').setAttribute('aria-busy', 'false');
-  status('import-status', ''); status('save-status', ''); status('result-status', 'Your next little masterpiece.');
-  drawStyleCards(); updateButtons();
-}
 Object.entries(styleNames).forEach(([id, name]) => {
   const button = document.createElement('button'); button.className = 'style-option'; button.dataset.style = id; button.type = 'button';
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
@@ -216,21 +197,35 @@ Object.entries(styleNames).forEach(([id, name]) => {
   button.append(canvas, label); button.addEventListener('click', () => { state.style = id; drawStyleCards(); schedulePreview(); status('save-status', ''); });
   $('style-options').append(button);
 });
-$('import-button').onclick = $('replace-button').onclick = () => $('photo-picker').click();
+$('import-header-button').onclick = () => $('photo-picker').click();
 $('photo-picker').onchange = () => { importPhoto($('photo-picker').files[0]); $('photo-picker').value = ''; };
-const importPanel = $('import-title').closest('section');
-['dragenter', 'dragover'].forEach((event) => importPanel.addEventListener(event, (e) => { e.preventDefault(); importPanel.classList.add('dragging'); }));
-importPanel.addEventListener('dragleave', (e) => { if (!importPanel.contains(e.relatedTarget)) importPanel.classList.remove('dragging'); });
-importPanel.addEventListener('drop', (e) => { e.preventDefault(); importPanel.classList.remove('dragging'); importPhoto(e.dataTransfer.files[0]); });
 window.addEventListener('dragover', (e) => e.preventDefault());
-window.addEventListener('drop', (e) => e.preventDefault());
+window.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files.length) importPhoto(e.dataTransfer.files[0]); });
 $('strength').oninput = () => { state.strength = Number($('strength').value); $('strength-value').value = `${state.strength}%`; schedulePreview(); status('save-status', ''); };
 $('compare').oninput = updateComparison;
-['save-size', 'format'].forEach((id) => $(id).onchange = () => { state.exportBlob = null; updateButtons(); status('save-status', ''); });
-$('download-button').onclick = () => saveImage(false);
-$('share-button').onclick = () => saveImage(true);
-$('share-button').hidden = !navigator.share || !navigator.canShare;
-$('reset-button').onclick = reset;
+['save-size', 'format'].forEach((id) => $(id).onchange = () => { state.exportBlob = null; state.exportKey = null; updateButtons(); status('save-status', ''); });
+function openSaveDialog() {
+  saveOptionsBeforeDialog = { size: $('save-size').value, format: $('format').value };
+  $('save-dialog').showModal();
+}
+let saveOptionsBeforeDialog;
+$('save-form').addEventListener('submit', (event) => {
+  const action = event.submitter?.value;
+  if (action === 'share' || action === 'download') {
+    saveOptionsBeforeDialog = null;
+    saveImage(action === 'share');
+  } else restoreSaveOptions();
+});
+function restoreSaveOptions() {
+  if (!saveOptionsBeforeDialog) return;
+  $('save-size').value = saveOptionsBeforeDialog.size;
+  $('format').value = saveOptionsBeforeDialog.format;
+  saveOptionsBeforeDialog = null;
+  updateButtons();
+}
+$('save-dialog').addEventListener('cancel', restoreSaveOptions);
+$('save-button').onclick = openSaveDialog;
+$('save-photos-button').hidden = !navigator.share || !navigator.canShare;
 let shareAppResetTimer;
 function resetShareAppLabel() {
   clearTimeout(shareAppResetTimer);

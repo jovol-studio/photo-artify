@@ -14,6 +14,7 @@ window.PhotoArtifyI18n = (() => {
     'Find a style that feels like you.':'找到屬於你的風格。', 'Art style':'藝術風格', 'Effect strength':'效果強度',
     'Save size':'儲存尺寸', 'Standard · up to 1200 px':'標準 · 最長邊 1200 px', 'Large · up to 2400 px':'大圖 · 最長邊 2400 px',
     'File format':'檔案格式', 'Preview updates automatically. Painting and craft styles are creative photo effects.':'預覽會自動更新。繪畫及手工風格為創意相片濾鏡效果。',
+    'Save options':'儲存選項', 'Choose the image size and format.':'選擇圖片尺寸及格式。', 'Save':'儲存', 'Cancel':'取消',
     'Result':'效果預覽', 'Your next little masterpiece.':'你的小小傑作。', 'Your artwork will appear here':'作品將會顯示在這裡',
     'Import a photo to get started.':'匯入相片即可開始。', 'Original':'原圖', 'Artified':'藝術效果',
     'Compare original and artwork':'比較原圖與作品', 'Save to Photos':'儲存相片', 'Download image':'下載圖片',
@@ -22,12 +23,12 @@ window.PhotoArtifyI18n = (() => {
     'Everything is processed in your browser. Photos are not uploaded or stored after you close this page.':'所有處理均在瀏覽器完成。相片不會上傳，關閉頁面後亦不會保留。',
     'Save to Photos opens your device’s share sheet when supported. You can always download your image instead.':'如裝置支援，「儲存相片」會開啟分享選單。你亦可直接下載圖片。',
     'Oil painting':'油畫', 'Watercolor':'水彩', 'Pencil sketch':'鉛筆素描', 'Paper craft':'紙藝', 'Cross-stitch':'十字繡', 'Vintage':'復古',
-    'Creating your preview…':'正在製作預覽…', 'Ready to save. Make it yours.':'作品已準備好，可隨時儲存。',
+    'Creating your preview…':'正在製作預覽…',
     'Could not process this photo. Try a smaller image or reload the page.':'無法處理相片。請嘗試較小的圖片或重新載入頁面。',
     'Please choose a photo smaller than 40 MB.':'請選擇小於 40 MB 的相片。', 'Please choose an image file.':'請選擇圖片檔案。',
     'Opening photo…':'正在開啟相片…', 'Could not open this photo. Try a JPG, PNG, or WebP under 60 megapixels.':'無法開啟相片。請嘗試低於六千萬像素的 JPG、PNG 或 WebP。',
     'Image shared.':'已分享圖片。', 'Sharing is unavailable. Use Download image instead.':'無法分享。請改用「下載圖片」。',
-    'Preparing your image…':'正在準備圖片…', 'Image ready. Tap Save to Photos again to choose a destination.':'圖片已準備好。請再次點選「儲存相片」以選擇目的地。',
+    'Preparing your image…':'正在準備圖片…', 'Image ready. Tap Save, then Save to Photos to open the share sheet.':'圖片已準備好。請點選「儲存」，再點選「儲存相片」以開啟分享選單。',
     'Download started.':'已開始下載。', 'Could not save. Try the Standard save size.':'無法儲存。請嘗試使用標準尺寸。',
     'App actions':'應用程式操作', 'Imported photo':'匯入的相片', 'Styled photo':'藝術效果相片', 'Original photo':'原圖', 'Close':'關閉'
   };

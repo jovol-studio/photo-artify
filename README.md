@@ -4,12 +4,13 @@ Turn your photos into art. A static HTML, CSS, and JavaScript app following Phot
 
 ## Use
 
-1. **Import Photo:** choose an image or drag it onto the import panel.
-   The photo details panel shows file size, format, and available camera, lens, date taken, exposure, aperture, ISO, and focal length. EXIF is read locally from JPEG, PNG, WebP, and TIFF containers; other formats or files with stripped metadata show basic file details. Date taken keeps the camera’s recorded time and timezone offset, when present. Metadata is displayed only and is not copied to exported artwork.
-2. **Settings:** choose oil painting, watercolor, pencil sketch, paper craft, cross-stitch, or vintage; adjust strength and save options.
-3. **Result:** compare the artwork with the original, then download PNG/JPG. On devices supporting file sharing, Save to Photos prepares an image; tap it again to open the native share sheet. Available destinations depend on the device.
+1. **Import Photo:** use the header button to choose an image, or drop an image anywhere on the page.
+2. **Result:** compare the artwork with the original. Save opens the output options; choose Download image or, on supported devices, Save to Photos. The first Save to Photos action prepares the image; tap Save and Save to Photos again to open the native share sheet.
+3. **Settings:** choose oil painting, watercolor, pencil sketch, paper craft, cross-stitch, or vintage; adjust strength. Preview updates automatically.
 
-The header includes Reset, an English/Traditional Chinese toggle, and an About dialog opened by the app name. Only the language preference is stored. Photos and artwork are held in memory, so download your work before closing or reloading.
+Photo details appear below Settings and show file size, format, and available camera, lens, date taken, exposure, aperture, ISO, and focal length. EXIF is read locally from JPEG, PNG, WebP, and TIFF containers; other formats or files with stripped metadata show basic file details. Date taken keeps the camera’s recorded time and timezone offset, when present. Metadata is displayed only and is not copied to exported artwork.
+
+The header includes Import Photo, an English/Traditional Chinese toggle, and an About dialog opened by the app name. Only the language preference is stored. Photos and artwork are held in memory, so download your work before closing or reloading.
 
 ## Run and deploy
 
@@ -29,7 +30,7 @@ Painting and craft styles are approximate filters, not generative AI. Oil uses l
 
 ## Files
 
-- `index.html`: vertically stacked import, settings, and result; native About dialog.
+- `index.html`: vertically stacked result, settings, and photo details; native save-options and About dialogs.
 - `assets/index.css`: responsive layout and shared visual conventions.
 - `assets/app.js`: image lifecycle, previews, comparison, and export.
 - `assets/filters.js`: pure pixel processing, also used for style thumbnails.
@@ -48,7 +49,7 @@ node --check assets/i18n.js
 node --check assets/worker.js
 ```
 
-Manually check import/replacement, all six styles, rapid strength changes, comparison, both export sizes and formats, mobile sharing, reset during processing, invalid files, keyboard controls, and language switching. Worker and Canvas support are required. Native photo-library sharing requires a compatible device; download is always offered.
+Manually check import/replacement, all six styles, rapid strength changes, comparison, both export sizes and formats in the save dialog, mobile sharing, import during processing, invalid files, keyboard controls, and language switching. Worker and Canvas support are required. Native photo-library sharing requires a compatible device; download is always offered.
 
 ## License
 
