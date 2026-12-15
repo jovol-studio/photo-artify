@@ -53,3 +53,9 @@ Manually check import/replacement, all six styles, rapid strength changes, compa
 ## License
 
 GNU GPL v3. See [LICENSE](LICENSE).
+
+## Social sharing preview
+
+The HTML includes a canonical URL, Open Graph metadata, and a Twitter large-image card, following PhotoGrid and WeatherSnap. The static preview is `assets/social/photo-artify-preview.jpg` (1200 × 630 JPEG); both sharing metadata sets use its absolute GitHub Pages URL.
+
+Deploy the updated HTML and banner together. The configured public URL is `https://jovol-studio.github.io/photo-artify/`; update the canonical, `og:url`, and image URLs if hosting elsewhere. The banner is a promotional illustration, not a screenshot of filter output. Generation details are in `assets/social/PROMPT.md`.
