@@ -244,7 +244,9 @@ h1,h2 {
 .style-fieldset legend {
   font-size:13px;
   font-weight:600;
+  color:#566174;
   margin-bottom:12px;
+  padding:0;
 }
 
 .style-options {
@@ -285,8 +287,8 @@ h1,h2 {
   display:grid;
   grid-template-columns:minmax(0,1fr);
   gap:24px;
-  margin-top:26px;
-  max-width:420px;
+  margin-top:12px;
+  margin-bottom:16px;
 }
 
 .setting-field {

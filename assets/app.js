@@ -12,6 +12,16 @@ const styleNames = {
   mosaic: 'Mosaic',
   pixel: 'Pixel art',
   impressionist: 'Impressionist painting',
+  charcoal: 'Charcoal drawing',
+  inkwash: 'Ink wash',
+  linocut: 'Linocut / woodcut',
+  stainedglass: 'Stained glass',
+  risograph: 'Risograph print',
+  lowpoly: 'Low-poly',
+  chalk: 'Chalk pastel',
+  popart: 'Pop art',
+  cyanotype: 'Cyanotype',
+  vintage: 'Vintage film',
 };
 const state = { image: null, url: null, style: 'oil', strength: 80, generation: 0, importing: 0, ready: false, exporting: false, worker: null, timer: null, exportBlob: null, exportKey: null };
 const t = (key) => PhotoArtifyI18n.t(key);
@@ -178,12 +188,18 @@ async function getExport() {
     return blob;
   } finally { worker.terminate(); }
 }
+function timestampForFilename(date = new Date()) {
+  const pad = (value) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+}
 async function saveImage(share) {
   if (!state.ready || state.exporting) return;
   // Sharing needs a fresh user gesture. Prepare first, then let the user tap again.
   const key = `${state.style}/${state.strength}/${$('save-size').value}/${$('format').value}`;
+  const extension = $('format').value === 'jpeg' ? 'jpg' : 'png';
+  const filename = `photo-artify-${state.style}-${timestampForFilename()}.${extension}`;
   if (share && state.exportBlob && state.exportKey === key) {
-    const file = new File([state.exportBlob], `photo-artify-${state.style}.${$('format').value === 'jpeg' ? 'jpg' : 'png'}`, { type: state.exportBlob.type });
+    const file = new File([state.exportBlob], filename, { type: state.exportBlob.type });
     try {
       if (!navigator.canShare?.({ files: [file] })) { await saveImage(false); return; }
       await navigator.share({ files: [file] }); status('save-status', 'Image shared.');
@@ -196,7 +212,7 @@ async function saveImage(share) {
     if (share) { status('save-status', 'Image ready. Tap Save, then Save to Photos to open the share sheet.'); return; }
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a'); link.href = url;
-    link.download = `photo-artify-${state.style}.${$('format').value === 'jpeg' ? 'jpg' : 'png'}`;
+    link.download = filename;
     document.body.append(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     status('save-status', 'Download started.');
@@ -237,6 +253,15 @@ function restoreSaveOptions() {
   updateButtons();
 }
 $('save-dialog').addEventListener('cancel', restoreSaveOptions);
+function closeOnBackdrop(dialog, onClose) {
+  dialog.addEventListener('click', (event) => {
+    if (event.target !== dialog) return;
+    dialog.close();
+    if (onClose) onClose();
+  });
+}
+closeOnBackdrop($('save-dialog'), restoreSaveOptions);
+closeOnBackdrop($('about-dialog'));
 $('save-button').onclick = openSaveDialog;
 $('save-photos-button').hidden = !navigator.share || !navigator.canShare;
 let shareAppResetTimer;
