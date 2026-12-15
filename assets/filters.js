@@ -1,7 +1,7 @@
 /* Pure pixel filters, shared by the worker, thumbnails, and Node regression tests. */
 (function (root) {
   'use strict';
-  const styles = ['oil', 'watercolor', 'sketch', 'paper', 'stitch', 'vintage'];
+  const styles = ['oil', 'watercolor', 'sketch', 'cartoon', 'illustration', 'paper', 'stitch', 'mosaic', 'pixel', 'impressionist'];
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
   function blur(data, width, height, radius) {
     const temp = new Float32Array(data.length);
@@ -36,9 +36,12 @@
     if (!amount) return new Uint8ClampedArray(data);
     const scale = Math.max(width, height) / 900;
     const radius = clamp(Math.round(scale * 3), 1, 8);
-    const smooth = ['watercolor', 'sketch', 'paper'].includes(style) ? blur(data, width, height, radius) : null;
+    const smooth = ['watercolor', 'sketch', 'cartoon', 'illustration', 'paper', 'impressionist'].includes(style) ? blur(data, width, height, radius) : null;
     const counts = new Uint16Array(16), sums = new Float32Array(48);
     const tile = Math.max(5, Math.round(9 * scale));
+    const mosaicTile = Math.max(7, Math.round(14 * scale));
+    const pixelSize = Math.max(4, Math.round(8 * scale));
+    const brushSize = Math.max(5, Math.round(11 * scale));
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const i = (y * width + x) * 4;
@@ -76,11 +79,54 @@
           const u = x % tile, v = y % tile;
           const thread = Math.min(Math.abs(u - v), Math.abs(u + v - tile + 1)) <= Math.max(1, tile * .16);
           r = thread ? data[j] + grain : 239 + grain; g = thread ? data[j + 1] + grain : 232 + grain; b = thread ? data[j + 2] + grain : 219 + grain;
-        } else {
-          const vignette = 1 - .22 * (((x / width - .5) ** 2 + (y / height - .5) ** 2) * 2);
-          r = (r * .87 + g * .16 + 18) * vignette + grain;
-          g = (g * .9 + b * .08 + 8) * vignette + grain;
-          b = (b * .72 + r * .1 + 12) * vignette + grain;
+        } else if (style === 'cartoon') {
+          const j = (clamp(y + radius, 0, height - 1) * width + clamp(x + radius, 0, width - 1)) * 4;
+          const edge = Math.abs(smooth[i] - smooth[j]) + Math.abs(smooth[i + 1] - smooth[j + 1]) + Math.abs(smooth[i + 2] - smooth[j + 2]);
+          const outline = edge > 72 ? .24 : 1;
+          r = Math.round(smooth[i] / 48) * 48 * outline;
+          g = Math.round(smooth[i + 1] / 48) * 48 * outline;
+          b = Math.round(smooth[i + 2] / 48) * 48 * outline;
+        } else if (style === 'illustration') {
+          const j = (clamp(y + radius, 0, height - 1) * width + clamp(x + radius, 0, width - 1)) * 4;
+          const edge = Math.abs(smooth[i] - smooth[j]) + Math.abs(smooth[i + 1] - smooth[j + 1]) + Math.abs(smooth[i + 2] - smooth[j + 2]);
+          const ink = edge > 105 ? .38 : 1;
+          r = Math.round((smooth[i] * .7 + data[i] * .3) / 28) * 28 * ink + grain * .4;
+          g = Math.round((smooth[i + 1] * .7 + data[i + 1] * .3) / 28) * 28 * ink + grain * .4;
+          b = Math.round((smooth[i + 2] * .7 + data[i + 2] * .3) / 28) * 28 * ink + grain * .4;
+        } else if (style === 'mosaic') {
+          const row = Math.floor(y / mosaicTile);
+          const shift = row % 2 ? Math.floor(mosaicTile / 2) : 0;
+          const column = Math.floor((x - shift) / mosaicTile);
+          const cellX = x - (column * mosaicTile + shift);
+          const cellY = y - row * mosaicTile;
+          const sx = clamp(column * mosaicTile + shift + Math.floor(mosaicTile / 2), 0, width - 1);
+          const sy = clamp(row * mosaicTile + Math.floor(mosaicTile / 2), 0, height - 1);
+          const j = (sy * width + sx) * 4;
+          const edgeWidth = Math.max(1, mosaicTile * .09);
+          const grout = Math.min(cellX, mosaicTile - 1 - cellX, cellY, mosaicTile - 1 - cellY) < edgeWidth;
+          const bevel = 1.04 - Math.hypot(cellX / mosaicTile - .5, cellY / mosaicTile - .5) * .18;
+          const shade = grout ? .42 : bevel;
+          r = data[j] * shade + grain;
+          g = data[j + 1] * shade + grain;
+          b = data[j + 2] * shade + grain;
+        } else if (style === 'pixel') {
+          const sx = clamp(Math.floor(x / pixelSize) * pixelSize + Math.floor(pixelSize / 2), 0, width - 1);
+          const sy = clamp(Math.floor(y / pixelSize) * pixelSize + Math.floor(pixelSize / 2), 0, height - 1);
+          const j = (sy * width + sx) * 4;
+          r = Math.round(data[j] / 32) * 32 + grain * .2;
+          g = Math.round(data[j + 1] / 32) * 32 + grain * .2;
+          b = Math.round(data[j + 2] / 32) * 32 + grain * .2;
+        } else if (style === 'impressionist') {
+          const brushColumn = Math.floor(x / brushSize), brushRow = Math.floor(y / brushSize);
+          const vertical = (brushColumn + brushRow) % 2 === 0;
+          const sx = vertical ? clamp(brushColumn * brushSize + Math.floor(brushSize / 2), 0, width - 1) : x;
+          const sy = vertical ? y : clamp(brushRow * brushSize + Math.floor(brushSize / 2), 0, height - 1);
+          const j = (sy * width + sx) * 4;
+          const position = vertical ? y % brushSize : x % brushSize;
+          const stroke = Math.sin(position * Math.PI / brushSize) * 5 + grain * .5;
+          r = Math.round((smooth[j] * .68 + data[j] * .32) / 26) * 26 + stroke;
+          g = Math.round((smooth[j + 1] * .68 + data[j + 1] * .32) / 26) * 26 + stroke;
+          b = Math.round((smooth[j + 2] * .68 + data[j + 2] * .32) / 26) * 26 + stroke;
         }
         out[i] = data[i] * (1 - amount) + clamp(r, 0, 255) * amount;
         out[i + 1] = data[i + 1] * (1 - amount) + clamp(g, 0, 255) * amount;

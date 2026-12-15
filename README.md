@@ -6,7 +6,7 @@ Turn your photos into art. A static HTML, CSS, and JavaScript app following Phot
 
 1. **Import Photo:** use the header button to choose an image, or drop an image anywhere on the page.
 2. **Result:** compare the artwork with the original. Save opens the output options; choose Download image or, on supported devices, Save to Photos. The first Save to Photos action prepares the image; tap Save and Save to Photos again to open the native share sheet.
-3. **Settings:** choose oil painting, watercolor, pencil sketch, paper craft, cross-stitch, or vintage; adjust strength. Preview updates automatically.
+3. **Settings:** choose from oil painting, watercolour painting, pencil sketch, cartoon and comic, hand-drawn illustration, paper craft and collage, embroidery and cross-stitch, mosaic, pixel art, or impressionist painting; adjust strength. Preview updates automatically.
 
 Photo details appear below Settings and show file size, format, and available camera, lens, date taken, exposure, aperture, ISO, and focal length. EXIF is read locally from JPEG, PNG, WebP, and TIFF containers; other formats or files with stripped metadata show basic file details. Date taken keeps the camera’s recorded time and timezone offset, when present. Metadata is displayed only and is not copied to exported artwork.
 
@@ -24,9 +24,9 @@ Open http://localhost:8000. Serve over HTTP(S), rather than opening `index.html`
 
 ## Processing
 
-Canvas decodes and resizes the original; a dedicated Web Worker applies the pixel filter. Preview jobs are debounced and obsolete workers terminated. Style cards preview the selected photo. Preview longest edge is 900 px; exports use the original photo at up to 1200 or 2400 px without upscaling. Transparent images are flattened against white, animated images use a still frame, and output keeps the original aspect ratio. Browser-decodable inputs under 40 MB and up to 60 megapixels are accepted; unsupported formats such as HEIC need conversion on browsers without a decoder.
+Canvas decodes and resizes the original; a dedicated Web Worker applies the pixel filter. Preview jobs are debounced and obsolete workers terminated. Style cards preview the selected photo. Preview longest edge is 900 px; exports default to the original dimensions, with options for up to 1200 px or 2400 px. Transparent images are flattened against white, animated images use a still frame, and output keeps the original aspect ratio. Browser-decodable inputs under 40 MB and up to 60 megapixels are accepted; unsupported formats such as HEIC need conversion on browsers without a decoder.
 
-Painting and craft styles are approximate filters, not generative AI. Oil uses local color modes, watercolor combines smoothing/quantization/paper grain, pencil uses a grayscale dodge effect, paper uses quantized color and edge shadows, cross-stitch draws sampled thread patterns, and vintage adds warm tones, grain, and a vignette. Export and preview texture scale follows resolution; their pixel-level details can differ.
+Art styles are approximate filters, not generative AI. Oil uses local color modes, watercolour combines smoothing, quantization, and paper grain, pencil uses a grayscale dodge effect, cartoon and illustration use color simplification and ink edges, paper craft adds cut-paper shadows, cross-stitch simulates thread, mosaic and pixel art use tiled color blocks, and impressionist applies directional brush strokes. Export and preview texture scale follows resolution; their pixel-level details can differ.
 
 ## Files
 
@@ -49,7 +49,7 @@ node --check assets/i18n.js
 node --check assets/worker.js
 ```
 
-Manually check import/replacement, all six styles, rapid strength changes, comparison, both export sizes and formats in the save dialog, mobile sharing, import during processing, invalid files, keyboard controls, and language switching. Worker and Canvas support are required. Native photo-library sharing requires a compatible device; download is always offered.
+Manually check import/replacement, all ten styles, rapid strength changes, comparison, all three export sizes and both formats in the save dialog, mobile sharing, import during processing, invalid files, keyboard controls, and language switching. Worker and Canvas support are required. Native photo-library sharing requires a compatible device; download is always offered.
 
 ## License
 

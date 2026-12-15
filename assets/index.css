@@ -249,12 +249,12 @@ h1,h2 {
 
 .style-options {
   display:grid;
-  grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-template-columns:repeat(5,minmax(0,1fr));
   gap:12px;
 }
 
 .style-option {
-  padding:7px 7px 12px;
+  padding:7px 5px 12px;
   border:1px solid #e4e8ef;
   border-radius:12px;
   background:white;
@@ -262,6 +262,8 @@ h1,h2 {
   min-width:0;
   font-size:12px;
   font-weight:600;
+  overflow-wrap:anywhere;
+  line-height:1.25;
 }
 
 .style-option[aria-pressed=true] {
@@ -541,8 +543,15 @@ footer span {
     padding:20px;
   }
   .style-options {
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:10px;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:6px;
+  }
+  .style-option {
+    padding:6px 3px 8px;
+    font-size:10px;
+  }
+  .style-option canvas {
+    margin-bottom:6px;
   }
   .settings-controls {
     grid-template-columns:minmax(0,1fr);

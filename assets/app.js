@@ -1,11 +1,24 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
-const styleNames = { oil: 'Oil painting', watercolor: 'Watercolor', sketch: 'Pencil sketch', paper: 'Paper craft', stitch: 'Cross-stitch', vintage: 'Vintage' };
+$('save-size').value = 'original';
+const styleNames = {
+  oil: 'Oil painting',
+  watercolor: 'Watercolour painting',
+  sketch: 'Pencil sketch',
+  cartoon: 'Cartoon and comic',
+  illustration: 'Hand-drawn illustration',
+  paper: 'Paper craft and collage',
+  stitch: 'Embroidery and cross-stitch',
+  mosaic: 'Mosaic',
+  pixel: 'Pixel art',
+  impressionist: 'Impressionist painting',
+};
 const state = { image: null, url: null, style: 'oil', strength: 80, generation: 0, importing: 0, ready: false, exporting: false, worker: null, timer: null, exportBlob: null, exportKey: null };
 const t = (key) => PhotoArtifyI18n.t(key);
 function status(id, key) { $(id).dataset.message = key; $(id).textContent = t(key); }
 function dimensions(limit) {
-  const factor = Math.min(1, limit / Math.max(state.image.naturalWidth, state.image.naturalHeight));
+  const maxEdge = limit === 'original' ? Infinity : Number(limit);
+  const factor = Math.min(1, maxEdge / Math.max(state.image.naturalWidth, state.image.naturalHeight));
   return { width: Math.max(1, Math.round(state.image.naturalWidth * factor)), height: Math.max(1, Math.round(state.image.naturalHeight * factor)) };
 }
 function sourceCanvas(limit) {
@@ -22,7 +35,7 @@ function updateButtons() {
   $('import-header-button').disabled = state.exporting;
   document.querySelectorAll('.style-option, #strength, #save-size, #format, #save-photos-button, #save-download-button').forEach((el) => { el.disabled = state.exporting; });
   if (state.image) {
-    const size = dimensions(Number($('save-size').value));
+    const size = dimensions($('save-size').value);
     $('export-size').textContent = `${size.width} × ${size.height} px · ${$('format').value === 'jpeg' ? 'JPG' : 'PNG'}`;
   } else $('export-size').textContent = '';
 }
@@ -156,7 +169,7 @@ function drawStyleCards() {
 async function getExport() {
   const key = `${state.style}/${state.strength}/${$('save-size').value}/${$('format').value}`;
   if (state.exportBlob && state.exportKey === key) return state.exportBlob;
-  const canvas = sourceCanvas(Number($('save-size').value));
+  const canvas = sourceCanvas($('save-size').value);
   const worker = new Worker('assets/worker.js');
   try {
     await processCanvas(canvas, worker);
