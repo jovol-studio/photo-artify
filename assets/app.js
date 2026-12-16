@@ -2,30 +2,51 @@
 const $ = (id) => document.getElementById(id);
 $('save-size').value = 'original';
 const styleNames = {
+  kodakgold: 'Kodak Gold 200',
+  kodakportra: 'Kodak Portra 400',
+  kodakektar: 'Kodak Ektar 100',
+  kodakektachrome: 'Kodak Ektachrome E100',
+  kodakultramax: 'Kodak Ultramax 400',
+  kodaktrix: 'Kodak Tri-X 400',
+  fujivelvia: 'Fujifilm Velvia',
+  fujichrome: 'Fujifilm Classic Chrome',
+  fujipro400h: 'Fujifilm Pro 400H',
+  fujisuperia: 'Fujifilm Superia 400',
+  fujiastia: 'Fujifilm Astia 100F',
+  fujiprovia: 'Fujifilm Provia 100F',
+  cinestill800t: 'CineStill 800T',
+  cinestill400d: 'CineStill 400D',
+  agfavista: 'Agfa Vista 400',
+  lomometropolis: 'LomoChrome Metropolis',
+  crossprocess: 'Cross Process',
+  vintage: 'Vintage film',
   oil: 'Oil painting',
   watercolor: 'Watercolour painting',
   sketch: 'Pencil sketch',
-  manga: 'Manga',
+  graphite: 'Graphite portrait',
+  fineline: 'Fine-line pencil',
+  coloredpencil: 'Colored pencil',
   illustration: 'Hand-drawn',
-  paper: 'Paper craft and collage',
-  stitch: 'Embroidery and cross-stitch',
-  mosaic: 'Mosaic',
-  pixel: 'Pixel art',
-  impressionist: 'Impressionist painting',
   charcoal: 'Charcoal drawing',
   inkwash: 'Ink wash',
-  linocut: 'Linocut / woodcut',
-  stainedglass: 'Stained glass',
-  risograph: 'Risograph print',
-  lowpoly: 'Low-poly',
   chalk: 'Chalk pastel',
   popart: 'Pop art',
-  cyanotype: 'Cyanotype',
-  vintage: 'Vintage film',
+  risograph: 'Risograph print',
+  paper: 'Paper craft and collage',
+  stitch: 'Embroidery and cross-stitch',
+  linocut: 'Linocut / woodcut',
+  stainedglass: 'Stained glass',
+  mosaic: 'Mosaic',
 };
-const state = { image: null, url: null, style: 'oil', strength: 80, generation: 0, importing: 0, ready: false, exporting: false, worker: null, timer: null, exportBlob: null, exportKey: null };
+const state = { image: null, url: null, style: null, strength: 80, generation: 0, importing: 0, ready: false, exporting: false, worker: null, timer: null, exportBlob: null, exportKey: null };
 const t = (key) => PhotoArtifyI18n.t(key);
 function status(id, key) { $(id).dataset.message = key; $(id).textContent = t(key); }
+function updateResultLabel() {
+  const label = $('result-art-label');
+  const key = state.style ? 'Artified' : 'Original';
+  label.dataset.i18n = key;
+  label.textContent = t(key);
+}
 function dimensions(limit) {
   const maxEdge = limit === 'original' ? Infinity : Number(limit);
   const factor = Math.min(1, maxEdge / Math.max(state.image.naturalWidth, state.image.naturalHeight));
@@ -44,6 +65,7 @@ function updateButtons() {
   $('save-button').disabled = disabled;
   $('import-header-button').disabled = state.exporting;
   document.querySelectorAll('.style-option, #strength, #save-size, #format, #save-photos-button, #save-download-button').forEach((el) => { el.disabled = state.exporting; });
+  $('strength').disabled = state.exporting || state.style === null;
   if (state.image) {
     const size = dimensions($('save-size').value);
     $('export-size').textContent = `${size.width} × ${size.height} px · ${$('format').value === 'jpeg' ? 'JPG' : 'PNG'}`;
@@ -81,8 +103,10 @@ function schedulePreview() {
       const original = $('original-canvas');
       original.width = canvas.width; original.height = canvas.height;
       original.getContext('2d').drawImage(canvas, 0, 0);
-      worker = new Worker('assets/worker.js'); state.worker = worker;
-      await processCanvas(canvas, worker);
+      if (state.style) {
+        worker = new Worker('assets/worker.js'); state.worker = worker;
+        await processCanvas(canvas, worker);
+      }
       if (generation !== state.generation) return;
       const result = $('result-canvas');
       result.width = canvas.width; result.height = canvas.height;
@@ -177,16 +201,19 @@ function drawStyleCards() {
   });
 }
 async function getExport() {
-  const key = `${state.style}/${state.strength}/${$('save-size').value}/${$('format').value}`;
+  const key = `${state.style || 'original'}/${state.strength}/${$('save-size').value}/${$('format').value}`;
   if (state.exportBlob && state.exportKey === key) return state.exportBlob;
   const canvas = sourceCanvas($('save-size').value);
-  const worker = new Worker('assets/worker.js');
+  let worker;
   try {
-    await processCanvas(canvas, worker);
+    if (state.style) {
+      worker = new Worker('assets/worker.js');
+      await processCanvas(canvas, worker);
+    }
     const blob = await new Promise((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Export failed')), `image/${$('format').value}`, .94));
     state.exportBlob = blob; state.exportKey = key;
     return blob;
-  } finally { worker.terminate(); }
+  } finally { worker?.terminate(); }
 }
 function timestampForFilename(date = new Date()) {
   const pad = (value) => String(value).padStart(2, '0');
@@ -195,9 +222,9 @@ function timestampForFilename(date = new Date()) {
 async function saveImage(share) {
   if (!state.ready || state.exporting) return;
   // Sharing needs a fresh user gesture. Prepare first, then let the user tap again.
-  const key = `${state.style}/${state.strength}/${$('save-size').value}/${$('format').value}`;
+  const key = `${state.style || 'original'}/${state.strength}/${$('save-size').value}/${$('format').value}`;
   const extension = $('format').value === 'jpeg' ? 'jpg' : 'png';
-  const filename = `photo-artify-${state.style}-${timestampForFilename()}.${extension}`;
+  const filename = `photo-artify-${state.style || 'original'}-${timestampForFilename()}.${extension}`;
   if (share && state.exportBlob && state.exportKey === key) {
     const file = new File([state.exportBlob], filename, { type: state.exportBlob.type });
     try {
@@ -223,7 +250,7 @@ Object.entries(styleNames).forEach(([id, name]) => {
   const button = document.createElement('button'); button.className = 'style-option'; button.dataset.style = id; button.type = 'button';
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
   const label = document.createElement('span'); label.dataset.i18n = name; label.textContent = t(name);
-  button.append(canvas, label); button.addEventListener('click', () => { state.style = id; drawStyleCards(); schedulePreview(); status('save-status', ''); });
+  button.append(canvas, label); button.addEventListener('click', () => { state.style = id; updateResultLabel(); drawStyleCards(); schedulePreview(); updateButtons(); status('save-status', ''); });
   $('style-options').append(button);
 });
 $('import-header-button').onclick = () => $('photo-picker').click();
@@ -309,4 +336,4 @@ $('share-app-button').onclick = async () => {
   }
 };
 $('language-button').onclick = () => PhotoArtifyI18n.toggle();
-PhotoArtifyI18n.apply(); drawStyleCards(); updateButtons(); updateComparison();
+PhotoArtifyI18n.apply(); updateResultLabel(); drawStyleCards(); updateButtons(); updateComparison();

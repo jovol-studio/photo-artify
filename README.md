@@ -6,7 +6,7 @@ Turn your photos into art. A static HTML, CSS, and JavaScript app following Phot
 
 1. **Import Photo:** use the header button to choose an image, or drop an image anywhere on the page.
 2. **Result:** compare the artwork with the original. Save opens the output options; choose Download image or, on supported devices, Save to Photos. Saved filenames include the style and a local date-time timestamp. The first Save to Photos action prepares the image; tap Save and Save to Photos again to open the native share sheet.
-3. **Settings:** choose from oil painting, watercolour painting, pencil sketch, manga, hand-drawn, paper craft and collage, embroidery and cross-stitch, mosaic, pixel art, impressionist painting, charcoal drawing, ink wash, linocut / woodcut, stained glass, risograph print, low-poly, chalk pastel, pop art, cyanotype, or vintage film; adjust strength. Preview updates automatically.
+3. **Settings:** the original photo is shown by default, with no style selected. Choose from Kodak Gold 200, Kodak Portra 400, Kodak Ektar 100, Kodak Ektachrome E100, Kodak Ultramax 400, Kodak Tri-X 400, Fujifilm Velvia, Fujifilm Classic Chrome, Fujifilm Pro 400H, Fujifilm Superia 400, Fujifilm Astia 100F, Fujifilm Provia 100F, CineStill 800T, CineStill 400D, Agfa Vista 400, LomoChrome Metropolis, Cross Process, vintage film, oil painting, watercolour painting, pencil sketch, graphite portrait, fine-line pencil, colored pencil, hand-drawn, charcoal drawing, ink wash, chalk pastel, pop art, risograph print, paper craft and collage, embroidery and cross-stitch, linocut / woodcut, stained glass, or mosaic to apply an effect; adjust strength. Preview updates automatically.
 
 Photo details appear below Settings and show file size, format, and available camera, lens, date taken, exposure, aperture, ISO, and focal length. EXIF is read locally from JPEG, PNG, WebP, and TIFF containers; other formats or files with stripped metadata show basic file details. Date taken keeps the camera’s recorded time and timezone offset, when present. Metadata is displayed only and is not copied to exported artwork.
 
@@ -26,7 +26,7 @@ Open http://localhost:8000. Serve over HTTP(S), rather than opening `index.html`
 
 Canvas decodes and resizes the original; a dedicated Web Worker applies the pixel filter. Preview jobs are debounced and obsolete workers terminated. Style cards preview the selected photo. Preview longest edge is 900 px; exports default to the original dimensions, with options for up to 1200 px or 2400 px. Transparent images are flattened against white, animated images use a still frame, and output keeps the original aspect ratio. Browser-decodable inputs under 40 MB and up to 60 megapixels are accepted; unsupported formats such as HEIC need conversion on browsers without a decoder.
 
-Art styles are approximate filters, not generative AI. The manga filter keeps color while adding inked contours, softly simplified paint-like colors, and shadow hatching; other styles include simplified treatments for hand-drawn illustration, linocut, and pop art; textured monochrome for charcoal and ink wash; segmented or tiled color for stained glass, mosaic, low-poly, and pixel art; print textures for risograph; and directional brushwork for impressionist and chalk pastel effects. Export and preview texture scale follows resolution; their pixel-level details can differ.
+Art styles are approximate filters, not generative AI. Film-inspired looks adjust warmth, saturation, contrast, and color response while retaining photo detail; they are not official film profiles. Kodak Tri-X is a high-contrast monochrome look, while Cross Process shifts color toward cyan-green shadows and warmer highlights. Pencil variants offer soft graphite shading, crisp fine-line contours, or textured color. Other looks include simplified treatments for hand-drawn illustration, linocut, and pop art; textured monochrome for charcoal and ink wash; segmented color for stained glass and mosaic; and print textures for risograph, embroidery, and chalk pastel. Export and preview texture scale follows resolution; their pixel-level details can differ.
 
 ## Files
 
@@ -49,7 +49,7 @@ node --check assets/i18n.js
 node --check assets/worker.js
 ```
 
-Manually check import/replacement, all twenty styles, rapid strength changes, comparison, all three export sizes and both formats in the save dialog, mobile sharing, import during processing, invalid files, keyboard controls, and language switching. Worker and Canvas support are required. Native photo-library sharing requires a compatible device; download is always offered.
+Manually check import/replacement, all thirty-five styles, rapid strength changes, comparison, all three export sizes and both formats in the save dialog, mobile sharing, import during processing, invalid files, keyboard controls, and language switching. Worker and Canvas support are required. Native photo-library sharing requires a compatible device; download is always offered.
 
 ## License
 

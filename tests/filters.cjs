@@ -23,13 +23,33 @@ for (const style of styles) {
     }
   });
 }
-test('manga filter retains color while adding illustrated contours', () => {
-  const output = apply(original, width, height, 'manga', 100);
+test('pencil variants separate soft graphite, fine-line, and colored looks', () => {
+  const graphite = apply(original, width, height, 'graphite', 100);
+  const fineLine = apply(original, width, height, 'fineline', 100);
+  const colored = apply(original, width, height, 'coloredpencil', 100);
   let coloredPixels = 0;
-  for (let i = 0; i < output.length; i += 4) {
-    if (output[i] !== output[i + 1] || output[i + 1] !== output[i + 2]) coloredPixels++;
+  for (let i = 0; i < graphite.length; i += 4) {
+    assert.equal(graphite[i], graphite[i + 1]);
+    assert.equal(fineLine[i], fineLine[i + 1]);
+    if (colored[i] !== colored[i + 1] || colored[i + 1] !== colored[i + 2]) coloredPixels++;
   }
   assert.ok(coloredPixels > 0);
+  assert.notDeepEqual(graphite, fineLine);
+});
+test('film looks retain color and produce distinct grades', () => {
+  const looks = ['kodakgold', 'kodakportra', 'kodakektar', 'kodakektachrome', 'kodakultramax', 'fujivelvia', 'fujichrome', 'fujipro400h', 'fujisuperia', 'fujiastia', 'fujiprovia', 'cinestill800t', 'cinestill400d', 'agfavista', 'lomometropolis', 'crossprocess']
+    .map((style) => apply(original, width, height, style, 100));
+  for (let i = 0; i < looks.length; i++) {
+    assert.ok(looks[i].some((value, index) => index % 4 === 0 && value !== looks[i][index + 1]));
+    for (let j = i + 1; j < looks.length; j++) assert.notDeepEqual(looks[i], looks[j]);
+  }
+});
+test('Kodak Tri-X preset outputs high-contrast monochrome', () => {
+  const output = apply(original, width, height, 'kodaktrix', 100);
+  for (let i = 0; i < output.length; i += 4) {
+    assert.equal(output[i], output[i + 1]);
+    assert.equal(output[i + 1], output[i + 2]);
+  }
 });
 test('invalid style and dimensions fail clearly', () => {
   assert.throws(() => apply(original, width, height, 'missing'));

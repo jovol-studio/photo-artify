@@ -1,7 +1,7 @@
 /* Pure pixel filters, shared by the worker, thumbnails, and Node regression tests. */
 (function (root) {
   'use strict';
-  const styles = ['oil', 'watercolor', 'sketch', 'manga', 'illustration', 'paper', 'stitch', 'mosaic', 'pixel', 'impressionist', 'charcoal', 'inkwash', 'linocut', 'stainedglass', 'risograph', 'lowpoly', 'chalk', 'popart', 'cyanotype', 'vintage'];
+  const styles = ['kodakgold', 'kodakportra', 'kodakektar', 'kodakektachrome', 'kodakultramax', 'kodaktrix', 'fujivelvia', 'fujichrome', 'fujipro400h', 'fujisuperia', 'fujiastia', 'fujiprovia', 'cinestill800t', 'cinestill400d', 'agfavista', 'lomometropolis', 'crossprocess', 'vintage', 'oil', 'watercolor', 'sketch', 'graphite', 'fineline', 'coloredpencil', 'illustration', 'charcoal', 'inkwash', 'chalk', 'popart', 'risograph', 'paper', 'stitch', 'linocut', 'stainedglass', 'mosaic'];
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
   const luminance = (data, index) => .299 * data[index] + .587 * data[index + 1] + .114 * data[index + 2];
   function blur(data, width, height, radius) {
@@ -37,15 +37,12 @@
     if (!amount) return new Uint8ClampedArray(data);
     const scale = Math.max(width, height) / 900;
     const radius = clamp(Math.round(scale * 3), 1, 8);
-    const smooth = ['watercolor', 'sketch', 'manga', 'illustration', 'paper', 'impressionist', 'charcoal', 'inkwash', 'linocut', 'risograph', 'chalk', 'popart', 'cyanotype'].includes(style) ? blur(data, width, height, radius) : null;
-    const mangaHatchSize = Math.max(4, Math.round(7 * scale));
+    const smooth = ['watercolor', 'sketch', 'graphite', 'fineline', 'coloredpencil', 'illustration', 'paper', 'charcoal', 'inkwash', 'linocut', 'risograph', 'chalk', 'popart'].includes(style) ? blur(data, width, height, radius) : null;
+    const pencilHatchSize = Math.max(4, Math.round(6 * scale));
     const counts = new Uint16Array(16), sums = new Float32Array(48);
     const tile = Math.max(5, Math.round(9 * scale));
     const mosaicTile = Math.max(7, Math.round(14 * scale));
-    const pixelSize = Math.max(4, Math.round(8 * scale));
-    const brushSize = Math.max(5, Math.round(11 * scale));
     const glassTile = Math.max(8, Math.round(16 * scale));
-    const facetSize = Math.max(8, Math.round(18 * scale));
     const hatchSize = Math.max(4, Math.round(7 * scale));
     const popDotSize = Math.max(4, Math.round(7 * scale));
     for (let y = 0; y < height; y++) {
@@ -69,6 +66,35 @@
           const soft = .299 * smooth[i] + .587 * smooth[i + 1] + .114 * smooth[i + 2];
           const pencil = Math.min(255, gray * 255 / Math.max(1, soft));
           r = pencil * .98 + grain; g = pencil * .97 + grain; b = pencil * .94 + grain;
+        } else if (style === 'graphite') {
+          const gray = luminance(data, i);
+          const soft = luminance(smooth, i);
+          const edge = Math.abs(gray - soft);
+          const tone = clamp(248 - (255 - gray) * .94 - edge * .3 + grain * .8, 0, 255);
+          r = tone;
+          g = tone;
+          b = tone;
+        } else if (style === 'fineline') {
+          const left = (y * width + clamp(x - radius, 0, width - 1)) * 4;
+          const right = (y * width + clamp(x + radius, 0, width - 1)) * 4;
+          const above = (clamp(y - radius, 0, height - 1) * width + x) * 4;
+          const below = (clamp(y + radius, 0, height - 1) * width + x) * 4;
+          const edge = Math.abs(luminance(smooth, right) - luminance(smooth, left))
+            + Math.abs(luminance(smooth, below) - luminance(smooth, above));
+          const gray = luminance(smooth, i);
+          const line = clamp((edge - 12) / 58, 0, 1);
+          const shade = clamp((205 - gray) / 205, 0, .28);
+          const tone = clamp(252 - line * 224 - shade * 42 + grain * .2, 0, 255);
+          r = tone;
+          g = tone;
+          b = tone;
+        } else if (style === 'coloredpencil') {
+          const gray = luminance(smooth, i);
+          const tooth = (((x * 17 + y * 31 + x * y * 3) % 23) - 11) * .55;
+          const hatch = gray < 175 && (x + y * 2) % pencilHatchSize === 0 ? -7 : 0;
+          r = (smooth[i] * .76 + data[i] * .24) * .9 + 25 + grain * 1.2 + tooth + hatch;
+          g = (smooth[i + 1] * .76 + data[i + 1] * .24) * .9 + 23 + grain * 1.2 + tooth + hatch;
+          b = (smooth[i + 2] * .76 + data[i + 2] * .24) * .9 + 18 + grain * 1.2 + tooth + hatch;
         } else if (style === 'watercolor') {
           const edge = Math.abs(r - smooth[i]) + Math.abs(g - smooth[i + 1]) + Math.abs(b - smooth[i + 2]);
           r = Math.round(smooth[i] / 20) * 20 * .9 + 25 - edge * .08 + grain;
@@ -85,24 +111,6 @@
           const u = x % tile, v = y % tile;
           const thread = Math.min(Math.abs(u - v), Math.abs(u + v - tile + 1)) <= Math.max(1, tile * .16);
           r = thread ? data[j] + grain : 239 + grain; g = thread ? data[j + 1] + grain : 232 + grain; b = thread ? data[j + 2] + grain : 219 + grain;
-        } else if (style === 'manga') {
-          const left = (y * width + clamp(x - radius, 0, width - 1)) * 4;
-          const right = (y * width + clamp(x + radius, 0, width - 1)) * 4;
-          const above = (clamp(y - radius, 0, height - 1) * width + x) * 4;
-          const below = (clamp(y + radius, 0, height - 1) * width + x) * 4;
-          const edge = Math.abs(luminance(smooth, right) - luminance(smooth, left))
-            + Math.abs(luminance(smooth, below) - luminance(smooth, above));
-          const gray = luminance(smooth, i);
-          const ink = clamp((edge - 24) / 72, 0, .88);
-          const hatch = gray < 142
-            && ((x + y) % mangaHatchSize === 0 || (x - y + width * 2) % mangaHatchSize === 0);
-          const shade = hatch ? .72 : 1;
-          const red = Math.round((smooth[i] * .72 + data[i] * .28) / 24) * 24;
-          const green = Math.round((smooth[i + 1] * .72 + data[i + 1] * .28) / 24) * 24;
-          const blue = Math.round((smooth[i + 2] * .72 + data[i + 2] * .28) / 24) * 24;
-          r = (gray + (red - gray) * 1.12) * shade * (1 - ink) + 24 * ink + grain * .5;
-          g = (gray + (green - gray) * 1.12) * shade * (1 - ink) + 23 * ink + grain * .5;
-          b = (gray + (blue - gray) * 1.12) * shade * (1 - ink) + 28 * ink + grain * .5;
         } else if (style === 'illustration') {
           const j = (clamp(y + radius, 0, height - 1) * width + clamp(x + radius, 0, width - 1)) * 4;
           const edge = Math.abs(smooth[i] - smooth[j]) + Math.abs(smooth[i + 1] - smooth[j + 1]) + Math.abs(smooth[i + 2] - smooth[j + 2]);
@@ -126,24 +134,6 @@
           r = data[j] * shade + grain;
           g = data[j + 1] * shade + grain;
           b = data[j + 2] * shade + grain;
-        } else if (style === 'pixel') {
-          const sx = clamp(Math.floor(x / pixelSize) * pixelSize + Math.floor(pixelSize / 2), 0, width - 1);
-          const sy = clamp(Math.floor(y / pixelSize) * pixelSize + Math.floor(pixelSize / 2), 0, height - 1);
-          const j = (sy * width + sx) * 4;
-          r = Math.round(data[j] / 32) * 32 + grain * .2;
-          g = Math.round(data[j + 1] / 32) * 32 + grain * .2;
-          b = Math.round(data[j + 2] / 32) * 32 + grain * .2;
-        } else if (style === 'impressionist') {
-          const brushColumn = Math.floor(x / brushSize), brushRow = Math.floor(y / brushSize);
-          const vertical = (brushColumn + brushRow) % 2 === 0;
-          const sx = vertical ? clamp(brushColumn * brushSize + Math.floor(brushSize / 2), 0, width - 1) : x;
-          const sy = vertical ? y : clamp(brushRow * brushSize + Math.floor(brushSize / 2), 0, height - 1);
-          const j = (sy * width + sx) * 4;
-          const position = vertical ? y % brushSize : x % brushSize;
-          const stroke = Math.sin(position * Math.PI / brushSize) * 5 + grain * .5;
-          r = Math.round((smooth[j] * .68 + data[j] * .32) / 26) * 26 + stroke;
-          g = Math.round((smooth[j + 1] * .68 + data[j + 1] * .32) / 26) * 26 + stroke;
-          b = Math.round((smooth[j + 2] * .68 + data[j + 2] * .32) / 26) * 26 + stroke;
         } else if (style === 'charcoal') {
           const gray = .299 * r + .587 * g + .114 * b;
           const soft = .299 * smooth[i] + .587 * smooth[i + 1] + .114 * smooth[i + 2];
@@ -185,17 +175,6 @@
           r = Math.round(data[redIndex] / 64) * 64 + grain;
           g = Math.round(smooth[i + 1] / 64) * 64 + grain;
           b = Math.round(data[blueIndex + 2] / 64) * 64 + grain;
-        } else if (style === 'lowpoly') {
-          const cellX = Math.floor(x / facetSize), cellY = Math.floor(y / facetSize);
-          const localX = (x % facetSize) / facetSize, localY = (y % facetSize) / facetSize;
-          const upper = localX + localY < 1;
-          const sampleX = clamp(Math.floor((cellX + (upper ? 1 / 3 : 2 / 3)) * facetSize), 0, width - 1);
-          const sampleY = clamp(Math.floor((cellY + (upper ? 1 / 3 : 2 / 3)) * facetSize), 0, height - 1);
-          const j = (sampleY * width + sampleX) * 4;
-          const tone = .92 + ((cellX * 7 + cellY * 11) % 5) * .035;
-          r = data[j] * tone + grain * .3;
-          g = data[j + 1] * tone + grain * .3;
-          b = data[j + 2] * tone + grain * .3;
         } else if (style === 'chalk') {
           const texture = ((x * 13 + y * 7 + x * y) % 17 - 8) * .8;
           r = smooth[i] * .82 + 42 + grain * 1.4 + texture;
@@ -209,11 +188,117 @@
           r = Math.round(smooth[i] / 64) * 64 * shade;
           g = Math.round(smooth[i + 1] / 64) * 64 * shade;
           b = Math.round(smooth[i + 2] / 64) * 64 * shade;
-        } else if (style === 'cyanotype') {
-          const gray = (.299 * smooth[i] + .587 * smooth[i + 1] + .114 * smooth[i + 2]) / 255;
-          r = 12 + gray * 142 + grain * .4;
-          g = 32 + gray * 180 + grain * .4;
-          b = 76 + gray * 174 + grain * .4;
+        } else if (style === 'kodakgold') {
+          const gray = luminance(data, i);
+          const highlight = clamp((gray - 105) / 150, 0, 1);
+          const shadow = clamp((135 - gray) / 135, 0, 1);
+          r = 128 + (r - 128) * .96 + 7 + highlight * 3;
+          g = 128 + (g - 128) * .94 + 3 + highlight;
+          b = 128 + (b - 128) * .9 - 5 + shadow * 3;
+        } else if (style === 'kodakportra') {
+          const gray = luminance(data, i);
+          const highlight = clamp((gray - 115) / 140, 0, 1);
+          r = gray + (r - gray) * .82 + 4 + highlight * 2;
+          g = gray + (g - gray) * .82 + 2 + highlight;
+          b = gray + (b - gray) * .82 + 1 - highlight;
+        } else if (style === 'fujivelvia') {
+          const gray = luminance(data, i);
+          const red = 128 + (r - 128) * 1.08 + 1;
+          const green = 128 + (g - 128) * 1.12 + 2;
+          const blue = 128 + (b - 128) * 1.1 + 3;
+          r = gray + (red - gray) * 1.2;
+          g = gray + (green - gray) * 1.2;
+          b = gray + (blue - gray) * 1.2;
+        } else if (style === 'fujichrome') {
+          const gray = luminance(data, i);
+          const shadow = clamp((130 - gray) / 130, 0, 1);
+          const highlight = clamp((gray - 125) / 130, 0, 1);
+          r = gray + (128 + (r - 128) * .94 - gray) * .72 + highlight * 3;
+          g = gray + (128 + (g - 128) * .94 - gray) * .72 + highlight;
+          b = gray + (128 + (b - 128) * .94 - gray) * .72 + 4 + shadow * 4;
+        } else if (style === 'kodakektar') {
+          const gray = luminance(data, i);
+          r = gray + (r - gray) * 1.24 + 2;
+          g = gray + (g - gray) * 1.24 + 1;
+          b = gray + (b - gray) * 1.28 + 3;
+        } else if (style === 'kodakektachrome') {
+          const gray = luminance(data, i);
+          const shadow = clamp((135 - gray) / 135, 0, 1);
+          const highlight = clamp((gray - 135) / 120, 0, 1);
+          r = 128 + (r - 128) * 1.05 + highlight * 2;
+          g = 128 + (g - 128) * 1.04 + highlight;
+          b = 128 + (b - 128) * 1.07 + 3 + shadow * 3;
+        } else if (style === 'fujipro400h') {
+          const gray = luminance(data, i);
+          const shadow = clamp((140 - gray) / 140, 0, 1);
+          const highlight = clamp((gray - 125) / 130, 0, 1);
+          r = gray + (r - gray) * .78 + 5 + highlight * 2;
+          g = gray + (g - gray) * .78 + 6 + shadow;
+          b = gray + (b - gray) * .8 + 8 + highlight;
+        } else if (style === 'fujisuperia') {
+          const gray = luminance(data, i);
+          const shadow = clamp((140 - gray) / 140, 0, 1);
+          r = gray + (r - gray) * .94 + 3;
+          g = gray + (g - gray) * 1.02 + 3 + shadow * 2;
+          b = gray + (b - gray) * 1.02 + 1 + shadow;
+        } else if (style === 'cinestill800t') {
+          const gray = luminance(data, i);
+          const shadow = clamp((145 - gray) / 145, 0, 1);
+          const highlight = clamp((gray - 125) / 130, 0, 1);
+          r = 128 + (r - 128) * 1.04 + highlight * 9 - shadow * 3;
+          g = 128 + (g - 128) * 1.02 + highlight * 2;
+          b = 128 + (b - 128) * 1.1 + shadow * 8 - highlight * 2;
+        } else if (style === 'kodakultramax') {
+          const gray = luminance(data, i);
+          const red = 128 + (r - 128) * 1.08 + 4;
+          const green = 128 + (g - 128) * 1.05 + 2;
+          const blue = 128 + (b - 128) * 1.02 - 1;
+          r = gray + (red - gray) * 1.12;
+          g = gray + (green - gray) * 1.12;
+          b = gray + (blue - gray) * 1.12;
+        } else if (style === 'kodaktrix') {
+          const gray = luminance(data, i);
+          const tone = clamp(128 + (gray - 128) * 1.22 + grain * 1.4, 0, 255);
+          r = tone;
+          g = tone;
+          b = tone;
+        } else if (style === 'fujiastia') {
+          const gray = luminance(data, i);
+          const highlight = clamp((gray - 120) / 135, 0, 1);
+          r = 128 + (r - 128) * .94 + 4 + highlight * 2;
+          g = 128 + (g - 128) * .9 + 5 + highlight;
+          b = 128 + (b - 128) * .92 + 7;
+        } else if (style === 'fujiprovia') {
+          const gray = luminance(data, i);
+          const shadow = clamp((128 - gray) / 128, 0, 1);
+          r = gray + (r - gray) * 1.06 + 1;
+          g = gray + (g - gray) * 1.06 + 1;
+          b = gray + (b - gray) * 1.08 + 2 + shadow;
+        } else if (style === 'cinestill400d') {
+          const gray = luminance(data, i);
+          const highlight = clamp((gray - 120) / 135, 0, 1);
+          r = gray + (r - gray) * .92 + 5 + highlight * 3;
+          g = gray + (g - gray) * .92 + 3 + highlight;
+          b = gray + (b - gray) * .9 + 1;
+        } else if (style === 'agfavista') {
+          const gray = luminance(data, i);
+          const shadow = clamp((140 - gray) / 140, 0, 1);
+          r = gray + (r - gray) * .96 + 5 + shadow;
+          g = gray + (g - gray) * 1.02 + 3 + shadow * 2;
+          b = gray + (b - gray) * .9 - 2;
+        } else if (style === 'lomometropolis') {
+          const gray = luminance(data, i);
+          const shadow = clamp((140 - gray) / 140, 0, 1);
+          r = gray + (128 + (r - 128) * 1.16 - gray) * .7 - shadow * 3;
+          g = gray + (128 + (g - 128) * 1.18 - gray) * .7 + shadow * 2;
+          b = gray + (128 + (b - 128) * 1.2 - gray) * .7 + 4 + shadow * 5;
+        } else if (style === 'crossprocess') {
+          const gray = luminance(data, i);
+          const shadow = clamp((140 - gray) / 140, 0, 1);
+          const highlight = clamp((gray - 120) / 135, 0, 1);
+          r = 128 + (r - 128) * 1.1 + highlight * 8 - shadow * 3;
+          g = 128 + (g - 128) * 1.08 + shadow * 5 - highlight * 2;
+          b = 128 + (b - 128) * 1.1 + shadow * 7 - highlight * 4;
         } else if (style === 'vintage') {
           const vignette = 1 - .22 * (((x / width - .5) ** 2 + (y / height - .5) ** 2) * 2);
           r = (r * .87 + g * .16 + 18) * vignette + grain;

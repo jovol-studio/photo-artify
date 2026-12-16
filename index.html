@@ -57,7 +57,7 @@
         <p id="import-status" class="status" role="status"></p>
         <div class="preview-stage">
           <div class="result-empty" id="result-empty"><span class="empty-art" aria-hidden="true">✧</span><strong data-i18n="Your artwork will appear here">Your artwork will appear here</strong><span data-i18n="Import a photo to get started.">Import a photo to get started.</span></div>
-          <div class="comparison" id="comparison" hidden><canvas id="result-canvas" aria-label="Styled photo"></canvas><canvas id="original-canvas" aria-label="Original photo"></canvas><span class="compare-line" aria-hidden="true"></span><span class="image-label original-label" data-i18n="Original">Original</span><span class="image-label art-label" data-i18n="Artified">Artified</span></div>
+          <div class="comparison" id="comparison" hidden><canvas id="result-canvas" aria-label="Styled photo"></canvas><canvas id="original-canvas" aria-label="Original photo"></canvas><span class="compare-line" aria-hidden="true"></span><span class="image-label original-label" data-i18n="Original">Original</span><span class="image-label art-label" id="result-art-label" data-i18n="Original">Original</span></div>
           <p id="result-status" class="preview-status status" role="status"></p>
         </div>
         <div id="result-content" hidden>
@@ -70,7 +70,7 @@
         <div class="settings-controls">
           <label class="setting-field"><span><span data-i18n="Effect strength">Effect strength</span><output id="strength-value" for="strength">80%</output></span><input id="strength" type="range" min="0" max="100" value="80"></label>
         </div>
-        <fieldset class="style-fieldset"><legend data-i18n="Art style">Art style</legend><div class="style-options" id="style-options"></div></fieldset>
+        <fieldset class="style-fieldset"><legend data-i18n="Photo look">Photo look</legend><div class="style-options" id="style-options"></div></fieldset>
       </section>
       <section class="panel imported-photo" id="imported-photo" aria-labelledby="photo-details-title" hidden>
         <section class="photo-details" aria-labelledby="photo-details-title" id="photo-details" aria-busy="false">

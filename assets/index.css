@@ -256,6 +256,9 @@ h1,h2 {
 }
 
 .style-option {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
   padding:7px 5px 12px;
   border:1px solid #e4e8ef;
   border-radius:12px;
@@ -264,6 +267,7 @@ h1,h2 {
   min-width:0;
   font-size:12px;
   font-weight:600;
+  text-align:center;
   overflow-wrap:anywhere;
   line-height:1.25;
 }
@@ -279,8 +283,14 @@ h1,h2 {
   width:100%;
   aspect-ratio:1.3;
   display:block;
+  flex:0 0 auto;
   border-radius:7px;
   margin-bottom:11px;
+}
+
+.style-option span {
+  display:block;
+  min-height:2.5em;
 }
 
 .settings-controls {
